@@ -10,7 +10,7 @@
 
 <p align="center"><b>The #1 open-source alternative to OpenAI Skydive. Talk, it clicks.</b></p>
 
-> **Aether is a fork of [Freefall](https://github.com/walidboulanouar/freefall)** by Walid Boulanouar and the Freefall contributors (MIT). The app itself still uses the Freefall names inside (`Freefall.app`, the `freefall` command, `FREEFALL_*` settings), so you will see "Freefall" in the menu bar and in macOS Privacy & Security.
+> **Aether is a fork of [Freefall](https://github.com/walidboulanouar/freefall)** by Walid Boulanouar and the Freefall contributors (MIT). The app shows the name Aether everywhere you see it. A few internal names stay Freefall so settings, saved keys and macOS permissions keep working: the app file `Freefall.app`, the `freefall` command, `FREEFALL_*` settings and the data folder `~/Library/Application Support/Freefall`. If macOS Privacy & Security lists the app as "Freefall", that is the same app.
 
 <p align="center">
   <img src="assets/freefall-hook-talk-small.gif" alt="Aether in motion: you say what you want, and the Aether companion flies to the right spot on screen and does it." width="420">

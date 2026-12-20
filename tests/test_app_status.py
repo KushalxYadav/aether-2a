@@ -55,10 +55,10 @@ def test_missing_grants_name_freefall_not_the_terminal():
     lines, fixes = app_status.report(s, None, now=NOW)
     text = "\n".join(fixes)
     assert len(fixes) == 3
-    assert "Screen Recording is off for Freefall" in text
-    assert "Accessibility is off for Freefall" in text and "System & App Protection Override" in text
-    assert "the microphone is off for Freefall" in text
-    assert text.count("turn on Freefall (not this terminal)") == 2
+    assert "Screen Recording is off for Aether" in text
+    assert "Accessibility is off for Aether" in text and "System & App Protection Override" in text
+    assert "the microphone is off for Aether" in text
+    assert text.count("turn on Aether (not this terminal)") == 2
     assert "MISSING" in "\n".join(lines) and "DENIED" in "\n".join(lines)
 
 
@@ -66,7 +66,7 @@ def test_talk_shortcut_problem_is_a_fix():
     _, fixes = app_status.report(status(talk_shortcut_problem="⌥Space is already used by another app."), None, now=NOW)
     assert fixes == [
         "Freefall.app's talk shortcut does not work: ⌥Space is already used by another app. "
-        "Pick another in Freefall > Settings > Shortcuts."
+        "Pick another in Aether > Settings > Shortcuts."
     ]
 
 
@@ -159,7 +159,7 @@ def test_doctor_prints_the_app_section_and_demotes_terminal_rows(monkeypatch, ca
     assert "Permissions of Ghostty, the app that runs this terminal (only for freefall run here):" in flat
     assert "Freefall.app's own permissions (recorded by the app" in flat
     fixes = flat.split("To fix (")[1]
-    assert "Accessibility is off for Freefall" in fixes
+    assert "Accessibility is off for Aether" in fixes
     assert "turn on Ghostty" not in fixes
     assert "Note (only for freefall run in this terminal, Freefall.app does not need it)" in flat
 
