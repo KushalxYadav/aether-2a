@@ -1,10 +1,10 @@
 #!/bin/sh
-# Install Freefall, the open-source voice and screen agent, in one line:
+# Install Aether, the open-source voice and screen agent, in one line:
 #
-#   curl -fsSL https://walidboulanouar.github.io/freefall/install.sh | sh
+#   curl -fsSL https://kushalxyadav.github.io/aether-2a/install.sh | sh
 #
 # macOS 14+: downloads Freefall-macOS.dmg from the latest release of
-# https://github.com/walidboulanouar/freefall, checks it against SHA256SUMS from the same release, copies
+# https://github.com/KushalxYadav/aether-2a, checks it against SHA256SUMS from the same release, copies
 # Freefall.app to /Applications (or ~/Applications when /Applications is not
 # writable), clears the download quarantine flag on that app only, and opens it.
 # Linux: puts the AppImage in ~/.local/bin/freefall after the same check.
@@ -20,7 +20,7 @@
 #   FREEFALL_OS, FREEFALL_ARCH   override uname (tests)
 set -eu
 
-REPO='walidboulanouar/freefall'
+REPO='KushalxYadav/aether-2a'
 DMG_NAME=Freefall-macOS.dmg
 APPIMAGE_NAME=Freefall-linux-x86_64.AppImage
 MSI_NAME=Freefall-windows-x64.msi
@@ -96,7 +96,7 @@ download_checked() {
 install_macos() {
   ver=$(sw_vers -productVersion 2>/dev/null || echo 0)
   major=${ver%%.*}
-  [ "$major" -ge 14 ] 2>/dev/null || fail "Freefall needs macOS 14 or newer (this Mac has $ver)."
+  [ "$major" -ge 14 ] 2>/dev/null || fail "Aether needs macOS 14 or newer (this Mac has $ver)."
   command -v hdiutil >/dev/null 2>&1 || fail "hdiutil not found"
 
   if [ -n "${FREEFALL_INSTALL_DIR:-}" ]; then
@@ -134,7 +134,7 @@ install_macos() {
   say "Installed $DEST/Freefall.app"
 
   if pgrep -x Freefall >/dev/null 2>&1; then
-    say "Freefall is running: quit it from the menu bar and open it again to use this version."
+    say "Aether is running: quit it from the menu bar and open it again to use this version."
   fi
   if [ "${FREEFALL_NO_OPEN:-0}" != 1 ]; then
     open "$DEST/Freefall.app" || say "Open it from $DEST."
@@ -175,7 +175,7 @@ main() {
       say "  $BASE/$MSI_NAME"
       say "Check it against $BASE/$SUMS_NAME"
       ;;
-    *) fail "no Freefall build for $os" ;;
+    *) fail "no Aether build for $os" ;;
   esac
 }
 

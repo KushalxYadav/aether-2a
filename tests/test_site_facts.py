@@ -30,13 +30,13 @@ ANSWER_FIRST = [
 
 # Phrases from before v0.3.0 that would tell a reader Freefall is Mac-only or out of date.
 STALE = [
-    "Freefall runs on macOS today",
-    "Freefall runs on macOS 14 or later, and Windows",
+    "Aether runs on macOS today",
+    "Aether runs on macOS 14 or later, and Windows",
     "in preview from v0.2.0",
     "v0.2.0 adds",
     "1,200+",
     "190+ forks",
-    "Freefall is built from source today",
+    "Aether is built from source today",
 ]
 
 
@@ -59,7 +59,7 @@ def test_comparison_pages_answer_first_with_all_three_platforms():
         text = (SITE / rel).read_text(encoding="utf-8")
         after_h1 = text.split("</h1>", 1)[1]
         first = re.search(r"<p[^>]*>(.*?)</p>", after_h1, re.S).group(1)
-        assert "Freefall" in first, rel
+        assert "Aether" in first, rel
         assert "Mac, Windows and Linux" in first, rel
 
 
