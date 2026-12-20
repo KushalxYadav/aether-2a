@@ -92,26 +92,26 @@ def report(status: dict | None, app: Path | None, now: float | None = None) -> t
     lines.append(f"  {'Talk shortcut':<17} {'ok' if not talk else 'NOT WORKING: ' + str(talk)}")
 
     fixes = []
-    tail = "turn on Freefall (not this terminal), then quit and reopen Freefall."
+    tail = "turn on Aether (not this terminal), then quit and reopen Aether."
     if not status["screen_recording"]:
         fixes.append(
-            "Freefall.app cannot see the screen: Screen Recording is off for Freefall. Open "
+            "Freefall.app cannot see the screen: Screen Recording is off for Aether. Open "
             f"{SETTINGS} > Screen & System Audio Recording, {tail}"
         )
     if not status["accessibility"]:
         fixes.append(
             "Freefall.app cannot read or use other apps, so no screen is sent and nothing is clicked or typed: "
-            f"Accessibility is off for Freefall. Open {SETTINGS} > Accessibility (on macOS 27.3 and later: System & "
-            f"App Protection Override), {tail} Already on? Remove Freefall with - and add this copy with +."
+            f"Accessibility is off for Aether. Open {SETTINGS} > Accessibility (on macOS 27.3 and later: System & "
+            f"App Protection Override), {tail} Already on? Remove Aether with - and add this copy with +."
         )
     if status["microphone"] == "denied":
         fixes.append(
-            f"Freefall.app cannot hear you: the microphone is off for Freefall. Open {SETTINGS} > Microphone and "
-            "turn on Freefall, or type your request instead."
+            f"Freefall.app cannot hear you: the microphone is off for Aether. Open {SETTINGS} > Microphone and "
+            "turn on Aether, or type your request instead."
         )
     if talk:
         fixes.append(
-            f"Freefall.app's talk shortcut does not work: {talk} Pick another in Freefall > Settings > Shortcuts."
+            f"Freefall.app's talk shortcut does not work: {talk} Pick another in Aether > Settings > Shortcuts."
         )
     return lines, fixes
 

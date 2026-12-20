@@ -35,14 +35,14 @@ CHUNK = 1 << 20
 
 
 UNSUPPORTED = (
-    "On-device speech needs Python 3.12 or 3.13; Freefall runs on "
-    f"{sys.version_info[0]}.{sys.version_info[1]} here. Install Python 3.13, delete the .venv folder in the Freefall folder, then run: make app"
+    "On-device speech needs Python 3.12 or 3.13; Aether runs on "
+    f"{sys.version_info[0]}.{sys.version_info[1]} here. Install Python 3.13, delete the .venv folder in the Aether folder, then run: make app"
 )
 
 
 NO_RUNTIME = (
     "On-device speech is not part of this brain (the local-stt extra). Freefall.dmg includes it; "
-    "for a source install with Python 3.12 or 3.13, run in the Freefall folder: make app"
+    "for a source install with Python 3.12 or 3.13, run in the Aether folder: make app"
 )
 
 

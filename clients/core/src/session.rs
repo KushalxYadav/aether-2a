@@ -61,9 +61,9 @@ pub const NOT_OURS: &str = "brain not verified: the program at the brain's addre
 const OWNER_ONLY_REASON: &str = "serves only the app that started it";
 
 /// Said instead of a bare close when another Freefall's brain holds the port.
-pub const ANOTHER_FREEFALL: &str = "another Freefall is running, and its brain serves only the Freefall that started it, \
-     so this run sent nothing. Close that Freefall first (on Windows, the \"Freefall brain\" window on the taskbar), \
-     then start Freefall again";
+pub const ANOTHER_FREEFALL: &str = "another Aether is running, and its brain serves only the Aether that started it, \
+     so this run sent nothing. Close that Aether first (on Windows, the \"Aether brain\" window on the taskbar), \
+     then start Aether again";
 
 fn closed(reason: Option<String>) -> String {
     match reason {

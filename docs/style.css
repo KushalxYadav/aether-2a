@@ -54,6 +54,7 @@ img { max-width: 100%; height: auto; display: block; }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; max-width: 1040px; }
 .brand { display: flex; align-items: center; text-decoration: none; }
 .brand img { height: 24px; width: auto; }
+.brand-name { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: inherit; line-height: 24px; }
 .brand .dark { display: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .brand .light { display: none; }
