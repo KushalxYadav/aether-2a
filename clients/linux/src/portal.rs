@@ -11,7 +11,7 @@
 use std::sync::{Mutex, mpsc};
 use std::time::Duration;
 
-use freefall_client_core::privacy::{TargetBinding, WindowInfo};
+use aether_client_core::privacy::{TargetBinding, WindowInfo};
 
 pub const DESTINATION: &str = "org.freedesktop.portal.Desktop";
 pub const OBJECT: &str = "/org/freedesktop/portal/desktop";
@@ -146,7 +146,7 @@ pub fn publish_frame<T>(latest: &Mutex<Option<T>>, frame: T, ready: &mpsc::Sende
 /// once so the client stops instead of waiting out `FIRST_FRAME_TIMEOUT`.
 /// "no more input formats" means the compositor and the client found no
 /// video format in common (public #1495: niri requires a DMA-BUF modifier,
-/// and Freefall can only read linear ones).
+/// and Aether can only read linear ones).
 pub fn stream_failed(error: &str) -> String {
     if error.contains("no more input formats") {
         format!(

@@ -11,13 +11,13 @@ from unittest.mock import AsyncMock
 import pytest
 from PIL import Image
 
-from freefall.config import Config
-from freefall.live import DEFAULT_LIVE, FALLBACKS, TOOLS, fallbacks, make_backend
-from freefall.live import interactions as ia
-from freefall.live.fake import FakeLiveBackend
-from freefall.providers.base import ProviderError
-from freefall.server.session import Session
-from freefall.types import Frame
+from aether.config import Config
+from aether.live import DEFAULT_LIVE, FALLBACKS, TOOLS, fallbacks, make_backend
+from aether.live import interactions as ia
+from aether.live.fake import FakeLiveBackend
+from aether.providers.base import ProviderError
+from aether.server.session import Session
+from aether.types import Frame
 
 KEY = "synthetic-gemini-key-123"
 
@@ -422,9 +422,9 @@ def _duplex_agent(model="gemini-live-duplex-1"):
     from contextlib import contextmanager
     from types import SimpleNamespace
 
-    from freefall.capture.ring import FrameRing
-    from freefall.clock import SessionClock
-    from freefall.live.agent import LiveAgent
+    from aether.capture.ring import FrameRing
+    from aether.clock import SessionClock
+    from aether.live.agent import LiveAgent
 
     sock = FakeSocket()
     b, _ = backend(sock, model=model)

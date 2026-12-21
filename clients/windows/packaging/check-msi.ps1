@@ -1,23 +1,23 @@
 <#
 .SYNOPSIS
-  Install the built Freefall MSI, check what a user sees, then remove it.
+  Install the built Aether MSI, check what a user sees, then remove it.
 
 .DESCRIPTION
   For a throwaway Windows machine (the msi CI job), run as administrator. It
   installs the MSI silently and checks:
   - Apps and features lists Aether (an uninstall entry named Aether, with
     its version and the uninstall command);
-  - the Start menu entry "Aether" points at freefall.cmd in the install folder;
+  - the Start menu entry "Aether" points at aether.cmd in the install folder;
   - the installed files are there, and the installed brain imports, with the
     parts of pywin32 that mcp uses;
-  - bin\ is on the machine PATH, and freefall-brain.cmd and freefall-windows.exe
+  - bin\ is on the machine PATH, and aether-brain.cmd and aether-windows.exe
     found by name there are the installed ones;
   - removing it takes away the entry, the Start menu entry, the folder and the
     PATH entry.
   Both msiexec logs are written next to the MSI.
 
 .EXAMPLE
-  pwsh clients/windows/packaging/check-msi.ps1 -Msi clients/windows/packaging/out/Freefall-0.3.0-x64.msi
+  pwsh clients/windows/packaging/check-msi.ps1 -Msi clients/windows/packaging/out/Aether-0.3.0-x64.msi
 #>
 param(
   [Parameter(Mandatory = $true)] [string] $Msi,
@@ -30,11 +30,11 @@ Set-StrictMode -Version Latest
 
 $Msi = (Resolve-Path -LiteralPath $Msi).Path
 if (-not $Version) {
-  if ((Split-Path -Leaf $Msi) -notmatch '^Freefall-(\d+\.\d+\.\d+)-x64\.msi$') { throw "pass -Version: no version in the file name $Msi" }
+  if ((Split-Path -Leaf $Msi) -notmatch '^Aether-(\d+\.\d+\.\d+)-x64\.msi$') { throw "pass -Version: no version in the file name $Msi" }
   $Version = $Matches[1]
 }
 $Logs = Split-Path -Parent $Msi
-$InstallDir = Join-Path $env:ProgramFiles "Freefall"
+$InstallDir = Join-Path $env:ProgramFiles "Aether"
 $Shortcut = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\Aether.lnk"
 $UninstallKeys = @(
   "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
@@ -65,12 +65,12 @@ if ($Entry.Publisher -ne "Aether") { throw "Apps and features: publisher '$($Ent
 if (-not ($Entry.UninstallString -match "MsiExec\.exe")) { throw "Apps and features: no uninstall command ($($Entry.UninstallString))" }
 Write-Host "Apps and features: $($Entry.DisplayName) $($Entry.DisplayVersion)"
 
-foreach ($f in @("freefall.cmd", "freefall-brain.cmd", "bin\freefall-brain.cmd", "bin\freefall-windows.exe", "brain\python\python.exe", "LICENSE.txt")) {
+foreach ($f in @("aether.cmd", "aether-brain.cmd", "bin\aether-brain.cmd", "bin\aether-windows.exe", "brain\python\python.exe", "LICENSE.txt")) {
   if (-not (Test-Path -LiteralPath (Join-Path $InstallDir $f))) { throw "missing after install: $f" }
 }
 
 # What a user types in a new CMD window finds both commands on PATH (public
-# #1105: freefall-brain.cmd was only in the install folder, not on PATH). A new
+# #1105: aether-brain.cmd was only in the install folder, not on PATH). A new
 # terminal reads PATH from the registry; this process still has the old one.
 # The installer adds bin\ to the machine PATH (System="yes"), and the
 # uninstall takes it away again (public #1131).
@@ -86,7 +86,7 @@ Push-Location -LiteralPath $env:TEMP
 $OldPath = $env:Path
 $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
 try {
-  foreach ($Name in @("freefall-brain.cmd", "freefall-windows.exe")) {
+  foreach ($Name in @("aether-brain.cmd", "aether-windows.exe")) {
     $Found = @(& where.exe $Name 2>$null)
     if ($LASTEXITCODE -ne 0 -or -not $Found) { throw "$Name is not on PATH after install" }
     $Want = Join-Path $BinDir $Name
@@ -94,25 +94,25 @@ try {
     Write-Host "on PATH: $Name -> $($Found[0])"
   }
   # By name, through the bin\ launcher, to the brain: it answers --help.
-  $Help = & cmd.exe /d /c "freefall-brain.cmd --help" | Out-String
-  if ($LASTEXITCODE -ne 0 -or $Help -notmatch "usage") { throw "freefall-brain.cmd --help by name failed: $Help" }
-  Write-Host "freefall-brain.cmd by name: starts the brain"
+  $Help = & cmd.exe /d /c "aether-brain.cmd --help" | Out-String
+  if ($LASTEXITCODE -ne 0 -or $Help -notmatch "usage") { throw "aether-brain.cmd --help by name failed: $Help" }
+  Write-Host "aether-brain.cmd by name: starts the brain"
 } finally {
   $env:Path = $OldPath
   Pop-Location
 }
 # The launchers keep CRLF line ends (cmd can miss a goto label in LF-only files).
-$Launcher = [IO.File]::ReadAllText((Join-Path $InstallDir "freefall.cmd"))
-if ($Launcher -match "[^\r]`n") { throw "freefall.cmd was installed with LF-only line ends" }
+$Launcher = [IO.File]::ReadAllText((Join-Path $InstallDir "aether.cmd"))
+if ($Launcher -match "[^\r]`n") { throw "aether.cmd was installed with LF-only line ends" }
 
 if (-not (Test-Path -LiteralPath $Shortcut)) { throw "no Start menu entry at $Shortcut" }
 $Link = (New-Object -ComObject WScript.Shell).CreateShortcut($Shortcut)
-$Want = Join-Path $InstallDir "freefall.cmd"
+$Want = Join-Path $InstallDir "aether.cmd"
 if ($Link.TargetPath -ne $Want) { throw "the Start menu entry points at '$($Link.TargetPath)', expected '$Want'" }
 Write-Host "Start menu: Aether -> $($Link.TargetPath)"
 
 $Python = Join-Path $InstallDir "brain\python\python.exe"
-& $Python -I -B -c "import freefall.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities; print('installed brain imports')"
+& $Python -I -B -c "import aether.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities; print('installed brain imports')"
 if ($LASTEXITCODE -ne 0) { throw "the installed brain does not import" }
 
 Write-Host "uninstall"

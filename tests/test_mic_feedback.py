@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall import audio, cli
-from freefall.config import Config
-from freefall.decide import Answer
+from aether import audio, cli
+from aether.config import Config
+from aether.decide import Answer
 
 SPEECH = "private speech"
 

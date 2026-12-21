@@ -3,27 +3,27 @@
 #
 #   curl -fsSL https://kushalxyadav.github.io/aether-2a/install.sh | sh
 #
-# macOS 14+: downloads Freefall-macOS.dmg from the latest release of
+# macOS 14+: downloads Aether-macOS.dmg from the latest release of
 # https://github.com/KushalxYadav/aether-2a, checks it against SHA256SUMS from the same release, copies
-# Freefall.app to /Applications (or ~/Applications when /Applications is not
+# Aether.app to /Applications (or ~/Applications when /Applications is not
 # writable), clears the download quarantine flag on that app only, and opens it.
-# Linux: puts the AppImage in ~/.local/bin/freefall after the same check.
+# Linux: puts the AppImage in ~/.local/bin/aether after the same check.
 # Windows: prints the MSI link.
 #
 # A checksum that is missing or does not match stops the script before
 # anything is mounted or installed. It never uses sudo.
 #
 # Optional settings (environment):
-#   FREEFALL_INSTALL_DIR   where Freefall.app (macOS) or freefall (Linux) goes
-#   FREEFALL_NO_OPEN=1     do not open the app when done
-#   FREEFALL_RELEASE_URL   fetch release files from here instead (mirrors, tests)
-#   FREEFALL_OS, FREEFALL_ARCH   override uname (tests)
+#   AETHER_INSTALL_DIR   where Aether.app (macOS) or aether (Linux) goes
+#   AETHER_NO_OPEN=1     do not open the app when done
+#   AETHER_RELEASE_URL   fetch release files from here instead (mirrors, tests)
+#   AETHER_OS, AETHER_ARCH   override uname (tests)
 set -eu
 
 REPO='KushalxYadav/aether-2a'
-DMG_NAME=Freefall-macOS.dmg
-APPIMAGE_NAME=Freefall-linux-x86_64.AppImage
-MSI_NAME=Freefall-windows-x64.msi
+DMG_NAME=Aether-macOS.dmg
+APPIMAGE_NAME=Aether-linux-x86_64.AppImage
+MSI_NAME=Aether-windows-x64.msi
 SUMS_NAME=SHA256SUMS
 
 TMP=""
@@ -45,8 +45,8 @@ cleanup() {
 }
 
 release_base() {
-  if [ -n "${FREEFALL_RELEASE_URL:-}" ]; then
-    BASE=${FREEFALL_RELEASE_URL%/}
+  if [ -n "${AETHER_RELEASE_URL:-}" ]; then
+    BASE=${AETHER_RELEASE_URL%/}
     return
   fi
   case "$REPO" in
@@ -86,7 +86,7 @@ verify() {
 }
 
 download_checked() {
-  TMP=$(mktemp -d "${TMPDIR:-/tmp}/freefall-install.XXXXXX")
+  TMP=$(mktemp -d "${TMPDIR:-/tmp}/aether-install.XXXXXX")
   say "Downloading $1"
   fetch "$BASE/$SUMS_NAME" "$TMP/$SUMS_NAME"
   fetch "$BASE/$1" "$TMP/$1"
@@ -99,8 +99,8 @@ install_macos() {
   [ "$major" -ge 14 ] 2>/dev/null || fail "Aether needs macOS 14 or newer (this Mac has $ver)."
   command -v hdiutil >/dev/null 2>&1 || fail "hdiutil not found"
 
-  if [ -n "${FREEFALL_INSTALL_DIR:-}" ]; then
-    DEST=$FREEFALL_INSTALL_DIR
+  if [ -n "${AETHER_INSTALL_DIR:-}" ]; then
+    DEST=$AETHER_INSTALL_DIR
   elif [ -w /Applications ]; then
     DEST=/Applications
   else
@@ -114,50 +114,50 @@ install_macos() {
   mkdir "$MNT"
   hdiutil attach -nobrowse -readonly -noautoopen -quiet -mountpoint "$MNT" "$TMP/$DMG_NAME" \
     || fail "could not open $DMG_NAME"
-  [ -d "$MNT/Freefall.app" ] || fail "Freefall.app is not in $DMG_NAME"
+  [ -d "$MNT/Aether.app" ] || fail "Aether.app is not in $DMG_NAME"
 
   mkdir -p "$DEST" || fail "cannot create $DEST"
   [ -w "$DEST" ] || fail "cannot write to $DEST"
-  STAGE="$DEST/.Freefall.app.installing"
+  STAGE="$DEST/.Aether.app.installing"
   rm -rf "$STAGE"
-  ditto "$MNT/Freefall.app" "$STAGE" || fail "could not copy Freefall.app to $DEST"
+  ditto "$MNT/Aether.app" "$STAGE" || fail "could not copy Aether.app to $DEST"
   hdiutil detach -quiet "$MNT" >/dev/null 2>&1 || hdiutil detach -force -quiet "$MNT" >/dev/null 2>&1 || true
   MNT=""
 
-  if [ -e "$DEST/Freefall.app" ]; then
-    rm -rf "$DEST/Freefall.app" || fail "could not replace $DEST/Freefall.app"
+  if [ -e "$DEST/Aether.app" ]; then
+    rm -rf "$DEST/Aether.app" || fail "could not replace $DEST/Aether.app"
   fi
-  mv "$STAGE" "$DEST/Freefall.app" || fail "could not move Freefall.app into $DEST"
+  mv "$STAGE" "$DEST/Aether.app" || fail "could not move Aether.app into $DEST"
   STAGE=""
   # Only this app, and only after its checksum matched.
-  xattr -dr com.apple.quarantine "$DEST/Freefall.app" 2>/dev/null || true
-  say "Installed $DEST/Freefall.app"
+  xattr -dr com.apple.quarantine "$DEST/Aether.app" 2>/dev/null || true
+  say "Installed $DEST/Aether.app"
 
-  if pgrep -x Freefall >/dev/null 2>&1; then
+  if pgrep -x Aether >/dev/null 2>&1; then
     say "Aether is running: quit it from the menu bar and open it again to use this version."
   fi
-  if [ "${FREEFALL_NO_OPEN:-0}" != 1 ]; then
-    open "$DEST/Freefall.app" || say "Open it from $DEST."
+  if [ "${AETHER_NO_OPEN:-0}" != 1 ]; then
+    open "$DEST/Aether.app" || say "Open it from $DEST."
   fi
 }
 
 install_linux() {
-  arch=${FREEFALL_ARCH:-$(uname -m)}
+  arch=${AETHER_ARCH:-$(uname -m)}
   case "$arch" in
     x86_64 | amd64) ;;
     *) fail "the Linux build is for x86_64; this machine is $arch" ;;
   esac
-  DEST=${FREEFALL_INSTALL_DIR:-"$HOME/.local/bin"}
+  DEST=${AETHER_INSTALL_DIR:-"$HOME/.local/bin"}
 
   download_checked "$APPIMAGE_NAME"
 
   mkdir -p "$DEST" || fail "cannot create $DEST"
   chmod 755 "$TMP/$APPIMAGE_NAME"
-  mv "$TMP/$APPIMAGE_NAME" "$DEST/freefall" || fail "could not write $DEST/freefall"
-  say "Installed $DEST/freefall"
+  mv "$TMP/$APPIMAGE_NAME" "$DEST/aether" || fail "could not write $DEST/aether"
+  say "Installed $DEST/aether"
   case ":$PATH:" in
-    *":$DEST:"*) say "Run: freefall" ;;
-    *) say "Run: $DEST/freefall (or add $DEST to your PATH)" ;;
+    *":$DEST:"*) say "Run: aether" ;;
+    *) say "Run: $DEST/aether (or add $DEST to your PATH)" ;;
   esac
 }
 
@@ -166,7 +166,7 @@ main() {
   trap 'exit 130' INT TERM
   command -v curl >/dev/null 2>&1 || fail "curl not found"
   release_base
-  os=${FREEFALL_OS:-$(uname -s)}
+  os=${AETHER_OS:-$(uname -s)}
   case "$os" in
     Darwin | darwin) install_macos ;;
     Linux | linux) install_linux ;;

@@ -8,13 +8,13 @@ import json
 import httpx
 import pytest
 
-from freefall.brain import RunResult
-from freefall.config import Config
-from freefall.providers import _http, get_provider
-from freefall.providers.base import Message, ProviderError
-from freefall.redact import error_text
-from freefall.server.session import failure_message
-from freefall.types import Frame
+from aether.brain import RunResult
+from aether.config import Config
+from aether.providers import _http, get_provider
+from aether.providers.base import Message, ProviderError
+from aether.redact import error_text
+from aether.server.session import failure_message
+from aether.types import Frame
 
 import test_brain
 

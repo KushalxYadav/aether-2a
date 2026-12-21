@@ -1,17 +1,17 @@
 //! The owner proof between a launcher-started brain and this client, the
 //! same handshake as the Mac app (`BrainLaunch.ownerProof`) and the brain
 //! (`server/__init__.py`): whoever starts the brain gives it a fresh random
-//! token in `FREEFALL_OWNER_TOKEN`. The client sends a fresh nonce and
-//! HMAC-SHA256(token, "freefall owner app\n" + nonce) in `session.create`;
-//! the brain answers HMAC-SHA256(token, "freefall owner brain\n" + nonce) in
+//! token in `AETHER_OWNER_TOKEN`. The client sends a fresh nonce and
+//! HMAC-SHA256(token, "aether owner app\n" + nonce) in `session.create`;
+//! the brain answers HMAC-SHA256(token, "aether owner brain\n" + nonce) in
 //! `session.created`. The token itself never crosses the socket, and a
 //! program that only holds the port cannot answer.
 
 /// The variable the brain reads its token from (and the launcher sets).
-pub const TOKEN_ENV: &str = "FREEFALL_OWNER_TOKEN";
+pub const TOKEN_ENV: &str = "AETHER_OWNER_TOKEN";
 /// The brain URL the launcher started that brain on: the token only proves
 /// a brain at this address.
-pub const BRAIN_ENV: &str = "FREEFALL_OWNER_BRAIN";
+pub const BRAIN_ENV: &str = "AETHER_OWNER_BRAIN";
 
 use std::net::{SocketAddr, TcpStream};
 use std::time::{Duration, Instant};
@@ -28,8 +28,8 @@ pub enum Role {
 impl Role {
     fn label(self) -> &'static [u8] {
         match self {
-            Role::App => b"freefall owner app\n",
-            Role::Brain => b"freefall owner brain\n",
+            Role::App => b"aether owner app\n",
+            Role::Brain => b"aether owner brain\n",
         }
     }
 }
@@ -66,10 +66,10 @@ pub fn from_env(brain: &str) -> Option<String> {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Listener {
     Nothing,
-    /// A Freefall brain: it upgrades `/v1/freefall-probe` and closes it with
+    /// A Aether brain: it upgrades `/v1/aether-probe` and closes it with
     /// 1008 before any session exists (`server/__init__.py` `websocket`).
     /// No session, key or frame is involved.
-    Freefall,
+    Aether,
     /// Any other program (another app holding the port).
     Other,
 }
@@ -83,7 +83,7 @@ pub fn listener(addr: SocketAddr, timeout: Duration) -> Listener {
     let deadline = Instant::now() + timeout;
     let _ = stream.set_read_timeout(Some(timeout));
     let _ = stream.set_write_timeout(Some(timeout));
-    let url = format!("ws://{addr}/v1/freefall-probe");
+    let url = format!("ws://{addr}/v1/aether-probe");
     let Ok((mut ws, _)) = tungstenite::client::client(url.as_str(), stream) else {
         return Listener::Other;
     };
@@ -93,7 +93,7 @@ pub fn listener(addr: SocketAddr, timeout: Duration) -> Listener {
             return Listener::Other;
         }
         match ws.read() {
-            Ok(Message::Close(Some(frame))) if frame.code == CloseCode::Policy => return Listener::Freefall,
+            Ok(Message::Close(Some(frame))) if frame.code == CloseCode::Policy => return Listener::Aether,
             Ok(Message::Close(_)) | Err(_) => return Listener::Other,
             Ok(_) => {}
         }
@@ -106,7 +106,7 @@ pub enum Place {
     /// Start our brain here. `moved`: the asked port was held by another
     /// program, and this note says so.
     Start { addr: SocketAddr, moved: Option<String> },
-    /// A Freefall brain someone else runs answers at the asked address: use
+    /// A Aether brain someone else runs answers at the asked address: use
     /// it, unverified.
     Use(SocketAddr),
 }
@@ -123,7 +123,7 @@ pub fn place(asked: SocketAddr, probe: &dyn Fn(SocketAddr) -> Listener) -> Resul
                 moved: None,
             });
         }
-        Listener::Freefall => return Ok(Place::Use(asked)),
+        Listener::Aether => return Ok(Place::Use(asked)),
         Listener::Other => {}
     }
     let last = asked.port().saturating_add(MORE_PORTS);
@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     fn proofs_are_the_brains_proofs() {
-        // Python: hmac.new(b"t" * 32, b"freefall owner app\n" + b"n" * 32, sha256).hexdigest()
+        // Python: hmac.new(b"t" * 32, b"aether owner app\n" + b"n" * 32, sha256).hexdigest()
         let token = "t".repeat(32);
         let nonce = "n".repeat(32);
         let app = proof(&token, Role::App, &nonce);
@@ -312,12 +312,12 @@ mod tests {
                 moved: None
             })
         );
-        let freefall = |_: SocketAddr| Listener::Freefall;
-        assert_eq!(place(addr(8765), &freefall), Ok(Place::Use(addr(8765))));
-        // 8765 is another program, 8766 a Freefall brain we cannot prove: skip both.
+        let aether = |_: SocketAddr| Listener::Aether;
+        assert_eq!(place(addr(8765), &aether), Ok(Place::Use(addr(8765))));
+        // 8765 is another program, 8766 a Aether brain we cannot prove: skip both.
         let busy = |a: SocketAddr| match a.port() {
             8765 => Listener::Other,
-            8766 => Listener::Freefall,
+            8766 => Listener::Aether,
             _ => Listener::Nothing,
         };
         match place(addr(8765), &busy).unwrap() {
@@ -340,7 +340,7 @@ mod tests {
     }
 
     #[test]
-    fn the_probe_tells_a_freefall_brain_from_another_program_and_an_empty_port() {
+    fn the_probe_tells_a_aether_brain_from_another_program_and_an_empty_port() {
         use std::io::{Read, Write};
         use std::net::TcpListener;
 
@@ -373,7 +373,7 @@ mod tests {
             let _ = ws.close(Some(frame));
             let _ = ws.read();
         });
-        assert_eq!(listener(brain_addr, wait), Listener::Freefall);
+        assert_eq!(listener(brain_addr, wait), Listener::Aether);
         t.join().unwrap();
     }
 }

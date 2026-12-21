@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aether
+Comment=Open-source computer-use agent: full screen by default, Private mode for one app
+Exec=aether
+Icon=aether
+Terminal=true
+Categories=Utility;

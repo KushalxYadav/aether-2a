@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from freefall import cli, providers
-from freefall.act import backend
-from freefall.act.quartz import DryRunBackend
-from freefall.capture import backends, displays
-from freefall.config import Config
-from freefall.providers.fake import FakeProvider
-from freefall.telemetry import read_run
-from freefall.types import DisplayGeometry
+from aether import cli, providers
+from aether.act import backend
+from aether.act.quartz import DryRunBackend
+from aether.capture import backends, displays
+from aether.config import Config
+from aether.providers.fake import FakeProvider
+from aether.telemetry import read_run
+from aether.types import DisplayGeometry
 
 
 @pytest.mark.parametrize("when", ["startup", "between turns", "during turn"])

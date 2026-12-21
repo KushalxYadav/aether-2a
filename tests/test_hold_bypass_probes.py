@@ -15,12 +15,12 @@ import pytest
 
 from brain_host import as_brain_host
 
-from freefall.commands import parse_line
-from freefall.config import Config
-from freefall.decide.fake import FakeDecider
-from freefall.safety.gate import SafetyGate
-from freefall.server.dispatch import WireGate
-from freefall.server.session import Session
+from aether.commands import parse_line
+from aether.config import Config
+from aether.decide.fake import FakeDecider
+from aether.safety.gate import SafetyGate
+from aether.server.dispatch import WireGate
+from aether.server.session import Session
 
 MAC_SPLITS = [
     # public #332's own cases

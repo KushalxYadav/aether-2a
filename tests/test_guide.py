@@ -8,10 +8,10 @@ import asyncio
 
 import pytest
 
-from freefall.brain import BrainConfig
-from freefall.brain.loop import Brain
-from freefall.brain.prompt import build_context, system_prompt
-from freefall.commands import (
+from aether.brain import BrainConfig
+from aether.brain.loop import Brain
+from aether.brain.prompt import build_context, system_prompt
+from aether.commands import (
     GUIDE_VERBS,
     MUTATING,
     NORM1000,
@@ -21,15 +21,15 @@ from freefall.commands import (
     parse_all,
     parse_line,
 )
-from freefall.clock import SessionClock
-from freefall.act.executor import ExecResult
-from freefall.act.events import HeldState
-from freefall.capture.ring import FrameRing
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate
-from freefall.safety.killswitch import KillSwitch
-from freefall.server.dispatch import WireSink
-from freefall.types import Frame
+from aether.clock import SessionClock
+from aether.act.executor import ExecResult
+from aether.act.events import HeldState
+from aether.capture.ring import FrameRing
+from aether.providers.fake import FakeProvider
+from aether.safety.gate import SafetyGate
+from aether.safety.killswitch import KillSwitch
+from aether.server.dispatch import WireSink
+from aether.types import Frame
 
 from test_elements import FIELD, RESULT, SEARCH, SEND, W, H, client, payload, table
 from test_server import frame, send, until
@@ -284,7 +284,7 @@ def test_where_do_i_search_points_at_the_search_field(monkeypatch):
             'say "Then press the Search button."\npoint #2\n',
         ]
     )
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("aether.server.session.get_provider", lambda *_: planner)
 
     async def run():
         async with client(mode="guide", decider="fake") as (ws, s):
@@ -381,8 +381,8 @@ def test_guide_needs_the_client_to_offer_it():
 
 
 def test_scripted_planner_may_guide():
-    from freefall.server.session import Session
-    from freefall.config import Config
+    from aether.server.session import Session
+    from aether.config import Config
 
     s = Session(Config(provider="fake", decider="local"), ws=None)
     assert s.scripted_ok("guide") and s.scripted_ok("dry-run") and not s.scripted_ok("drive")

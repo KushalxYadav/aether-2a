@@ -8,9 +8,9 @@ the model id to the pixels the client receives.
 
 import pytest
 
-from freefall.commands import NORM1000, PIXELS, Command, coordinate_space, parse_all
-from freefall.config import Config
-from freefall.providers import get_provider
+from aether.commands import NORM1000, PIXELS, Command, coordinate_space, parse_all
+from aether.config import Config
+from aether.providers import get_provider
 
 W, H = 1920, 1080
 
